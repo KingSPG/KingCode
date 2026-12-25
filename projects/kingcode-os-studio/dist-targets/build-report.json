@@ -1,0 +1,99 @@
+{
+  "studio": "KingCode OS Studio",
+  "timestamp": "2026-12-24T10:57:48.259955+00:00",
+  "host": {
+    "system": "Linux",
+    "release": "4.19.0-gvisor",
+    "machine": "x86_64",
+    "python": "3.11.2"
+  },
+  "targets": [
+    {
+      "id": "novaos-win-exe",
+      "name": "NovaOS Desktop",
+      "category": "Desktop OS",
+      "targetExtension": ".exe",
+      "expectedArtifact": "NovaOS-Desktop-Setup.exe",
+      "projectPath": "desktop-windows-exe",
+      "status": "SOURCE_VERIFIED_NEEDS_NATIVE_TOOLCHAIN",
+      "missingFiles": [],
+      "kernelTest": {
+        "ok": true,
+        "kernel": {
+          "osName": "NovaOS Desktop",
+          "version": "1.0.0",
+          "targetExtension": ".exe",
+          "hostPlatform": "Linux-4.19.0-gvisor-x86_64-with-glibc2.36",
+          "pythonVersion": "3.11.2",
+          "uptimeSec": 0.09,
+          "timestamp": "2026-12-24T10:57:48.546303+00:00"
+        },
+        "processCount": 4
+      },
+      "kernelError": null,
+      "requiredTools": {
+        "node": true,
+        "npm": true
+      },
+      "nativePackagers": {
+        "electron-builder": false,
+        "pyinstaller": false,
+        "makensis": false,
+        "wine": false
+      }
+    },
+    {
+      "id": "auraos-linux-image",
+      "name": "AuraOS Live",
+      "category": "Desktop OS",
+      "targetExtension": ".image",
+      "expectedArtifact": "AuraOS-Live-x86_64.image",
+      "projectPath": "desktop-linux-image",
+      "status": "READY_TO_COMPILE",
+      "missingFiles": [],
+      "kernelTest": {
+        "ok": true,
+        "distro": "AuraOS Live",
+        "serviceCount": 4
+      },
+      "kernelError": null,
+      "requiredTools": {
+        "node": true,
+        "npm": true,
+        "tar": true
+      },
+      "nativePackagers": {
+        "mksquashfs": false,
+        "mkfs.ext4": true,
+        "genisoimage": false,
+        "xorriso": false
+      }
+    },
+    {
+      "id": "pulseos-mobile-apk",
+      "name": "PulseOS Mobile",
+      "category": "Mobile OS",
+      "targetExtension": ".apk",
+      "expectedArtifact": "PulseOS-Mobile-release.apk",
+      "projectPath": "mobile-android-apk",
+      "status": "SOURCE_VERIFIED_NEEDS_NATIVE_TOOLCHAIN",
+      "missingFiles": [],
+      "kernelTest": {
+        "ok": true,
+        "os": "PulseOS Mobile 1.0",
+        "appCount": 4
+      },
+      "kernelError": null,
+      "requiredTools": {
+        "node": true,
+        "npm": true
+      },
+      "nativePackagers": {
+        "gradle": false,
+        "javac": false,
+        "adb": false,
+        "aapt2": false
+      }
+    }
+  ]
+}

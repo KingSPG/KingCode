@@ -1,0 +1,25 @@
+{
+  "name": "auraos-live",
+  "version": "1.0.0",
+  "description": "AuraOS Live Desktop Operating System (Electron + Python Init) targeting bootable .image",
+  "main": "electron/main.js",
+  "scripts": {
+    "start": "electron .",
+    "build:image": "python3 scripts/build_image.py"
+  },
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "com.kingcode.auraos.live",
+    "productName": "AuraOS Live",
+    "directories": {
+      "output": "dist"
+    },
+    "linux": {
+      "target": ["AppImage", "tar.gz"],
+      "category": "System"
+    }
+  }
+}

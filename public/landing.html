@@ -1,0 +1,608 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>KingCode — Open-Source AI Studio &amp; Software Installer</title>
+    <meta
+      name="description"
+      content="Open-source AI coding studio and Electron + Python desktop and mobile OS builder. Download KingCode, NovaOS (.exe), AuraOS (.image), and PulseOS (.apk)."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Outfit:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        color-scheme: dark;
+        --canvas: #090910;
+        --surface: #11121f;
+        --surface-elevated: #17192b;
+        --border: #23253b;
+        --text: #f3f5fc;
+        --muted: #9396b0;
+        --accent: #7c5cff;
+        --accent-hover: #6c49f5;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        background: var(--canvas);
+        color: var(--text);
+        font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+        font-size: 15px;
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      h1, h2, h3 {
+        font-family: "Outfit", system-ui, sans-serif;
+        margin: 0;
+        letter-spacing: -0.02em;
+      }
+
+      code, pre {
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .container {
+        width: 100%;
+        max-width: 1160px;
+        margin: 0 auto;
+        padding: 0 24px;
+      }
+
+      /* 3-Zone Top Bar Contract */
+      .topbar {
+        border-bottom: 1px solid var(--border);
+        background: rgba(9, 9, 16, 0.92);
+        backdrop-filter: blur(12px);
+        position: sticky;
+        top: 0;
+        z-index: 40;
+      }
+
+      .topbar-inner {
+        height: 64px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 32px;
+      }
+
+      .wordmark {
+        font-family: "Outfit", sans-serif;
+        font-size: 20px;
+        font-weight: 700;
+        color: var(--text);
+        text-decoration: none;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      .wordmark span {
+        color: #9378ff;
+      }
+
+      .nav-links {
+        display: flex;
+        align-items: center;
+        gap: 28px;
+      }
+
+      .nav-links a {
+        color: var(--muted);
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 500;
+        white-space: nowrap;
+        flex-shrink: 0;
+        transition: color 150ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      .nav-links a:hover {
+        color: var(--text);
+        text-decoration: underline;
+        text-underline-offset: 6px;
+      }
+
+      .btn-primary {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 10px 20px;
+        border-radius: 10px;
+        background: var(--accent);
+        color: #ffffff;
+        font-size: 13.5px;
+        font-weight: 600;
+        text-decoration: none;
+        border: 0;
+        cursor: pointer;
+        white-space: nowrap;
+        flex-shrink: 0;
+        transition: background 150ms cubic-bezier(0.16, 1, 0.3, 1), transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      .btn-primary:hover {
+        background: var(--accent-hover);
+      }
+
+      .btn-secondary {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 10px 18px;
+        border-radius: 10px;
+        background: var(--surface-elevated);
+        color: var(--text);
+        border: 1px solid var(--border);
+        font-size: 13.5px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        white-space: nowrap;
+        flex-shrink: 0;
+        transition: border-color 150ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      .btn-secondary:hover {
+        border-color: #4b4f78;
+      }
+
+      /* Hero */
+      .hero {
+        padding: 64px 0 48px;
+      }
+
+      .hero-meta {
+        font-size: 13px;
+        color: var(--muted);
+        margin-bottom: 14px;
+      }
+
+      .hero h1 {
+        font-size: clamp(2.25rem, 4vw, 3.6rem);
+        line-height: 1.08;
+        max-width: 18ch;
+        text-wrap: balance;
+      }
+
+      .hero-copy {
+        margin: 18px 0 28px;
+        max-width: 62ch;
+        color: var(--muted);
+        font-size: 16px;
+      }
+
+      .hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 36px;
+      }
+
+      .hero-banner-frame {
+        border-radius: 18px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        overflow: hidden;
+      }
+
+      .hero-banner-frame img {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+
+      /* Section rhythm */
+      .section {
+        padding: 56px 0;
+        border-top: 1px solid rgba(255, 255, 255, 0.06);
+      }
+
+      .section-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 28px;
+      }
+
+      .section-head h2 {
+        font-size: clamp(1.5rem, 2.5vw, 2.1rem);
+      }
+
+      .section-sub {
+        color: var(--muted);
+        font-size: 14.5px;
+        margin: 6px 0 0;
+        max-width: 56ch;
+      }
+
+      /* Asymmetric Bento */
+      .bento {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+      }
+
+      .bento-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 24px;
+      }
+
+      .bento-card.wide {
+        grid-column: span 2;
+      }
+
+      .bento-card h3 {
+        font-size: 18px;
+        margin-bottom: 10px;
+      }
+
+      .bento-card p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      /* Filter Controls */
+      .filter-bar {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 4px;
+        border-radius: 10px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+      }
+
+      .filter-btn {
+        padding: 8px 14px;
+        border-radius: 7px;
+        border: 0;
+        background: transparent;
+        color: var(--muted);
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+        flex-shrink: 0;
+        transition: background 150ms, color 150ms;
+      }
+
+      .filter-btn.active {
+        background: var(--accent);
+        color: #ffffff;
+      }
+
+      /* Installer Cards */
+      .install-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+      }
+
+      .install-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .install-card[hidden] {
+        display: none;
+      }
+
+      .install-meta {
+        font-size: 12.5px;
+        color: var(--muted);
+        font-family: "JetBrains Mono", monospace;
+      }
+
+      .install-card h3 {
+        font-size: 20px;
+      }
+
+      .install-card p {
+        margin: 0;
+        font-size: 14px;
+        color: var(--muted);
+      }
+
+      .cmd-box {
+        background: #07080e;
+        border: 1px solid #1e2034;
+        border-radius: 10px;
+        padding: 12px 14px;
+        font-size: 12.5px;
+        color: #d6dcff;
+        overflow-x: auto;
+        white-space: pre;
+      }
+
+      .install-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: auto;
+        padding-top: 6px;
+      }
+
+      .footer {
+        border-top: 1px solid rgba(255, 255, 255, 0.06);
+        padding: 36px 0 48px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        color: var(--muted);
+        font-size: 13.5px;
+      }
+
+      .footer-links {
+        display: flex;
+        gap: 20px;
+      }
+
+      .footer a {
+        color: var(--muted);
+        text-decoration: none;
+      }
+
+      .footer a:hover {
+        color: var(--text);
+        text-decoration: underline;
+      }
+
+      @media (max-width: 900px) {
+        .nav-links {
+          display: none;
+        }
+        .bento,
+        .install-grid {
+          grid-template-columns: 1fr;
+        }
+        .bento-card.wide {
+          grid-column: span 1;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <a href="/" class="wordmark">King<span>Code</span></a>
+
+        <nav class="nav-links" aria-label="Primary navigation">
+          <a href="#capabilities">Capabilities</a>
+          <a href="#install">Install Software</a>
+          <a href="#providers">AI APIs</a>
+          <a href="#open-source">Open Source</a>
+        </nav>
+
+        <a href="/" class="btn-primary">Open Workbench</a>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="hero">
+        <div class="hero-meta">
+          Open Source &middot; MIT License &middot; Node.js 22 &middot; Electron 35 + Python 3.11
+        </div>
+        <h1>Build software, websites, and operating systems in one workspace.</h1>
+        <p class="hero-copy">
+          KingCode pairs multi-company AI engineering with a real file workbench, live sandboxed web preview, and dedicated Electron + Python OS targets for Windows, Linux, and Android.
+        </p>
+        <div class="hero-actions">
+          <a href="#install" class="btn-primary">Download &amp; Install Software</a>
+          <a href="/" class="btn-secondary">Launch Web Studio</a>
+        </div>
+
+        <div class="hero-banner-frame">
+          <img
+            src="/assets/kingcode-hero-banner.svg"
+            alt="KingCode platform banner showing NovaOS .exe, AuraOS .image, and PulseOS .apk"
+          />
+        </div>
+      </section>
+
+      <section id="capabilities" class="section">
+        <div class="section-head">
+          <div>
+            <h2>Core Architecture</h2>
+            <p class="section-sub">
+              Engineered for transparent open-source collaboration and multi-target delivery.
+            </p>
+          </div>
+        </div>
+
+        <div class="bento">
+          <article class="bento-card wide">
+            <h3>01. Multi-Company AI Model Router</h3>
+            <p>
+              Run built-in Google Gemini alongside OpenAI, Anthropic, OpenRouter, Groq, DeepSeek, Mistral AI, xAI, or any custom HTTPS OpenAI-compatible endpoint. API credentials remain strictly in server memory.
+            </p>
+          </article>
+          <article class="bento-card">
+            <h3>02. One-Click Apply All</h3>
+            <p>
+              Inspect unified line diffs and write complete multi-file architectures directly to disk inside your workspace.
+            </p>
+          </article>
+          <article class="bento-card">
+            <h3>03. Sandboxed Web Preview</h3>
+            <p>
+              Test HTML/CSS/JS websites and interactive Electron or Mobile OS interfaces in Desktop or Mobile viewports.
+            </p>
+          </article>
+          <article class="bento-card wide">
+            <h3>04. Electron + Python Multi-OS Packaging</h3>
+            <p>
+              Dedicated studio directory containing NovaOS Desktop (.exe target), AuraOS Live (.image ext4/SquashFS target), and PulseOS Mobile (.apk Capacitor Gradle target), validated via Python 3.11 and automated with GitHub Actions.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section id="install" class="section">
+        <div class="section-head">
+          <div>
+            <h2>Software Download &amp; Install Center</h2>
+            <p class="section-sub">
+              Download pre-built targets, grab platform installer scripts, or copy the setup command.
+            </p>
+          </div>
+
+          <div class="filter-bar" role="tablist" aria-label="Filter software packages">
+            <button type="button" class="filter-btn active" data-filter="all">All Software</button>
+            <button type="button" class="filter-btn" data-filter="web">Web Studio</button>
+            <button type="button" class="filter-btn" data-filter="desktop">Desktop OS</button>
+            <button type="button" class="filter-btn" data-filter="mobile">Mobile OS</button>
+          </div>
+        </div>
+
+        <div class="install-grid">
+          <article class="install-card" data-category="web">
+            <div class="install-meta">Web Workbench &middot; Node.js 22 + Express</div>
+            <h3>KingCode AI Studio</h3>
+            <p>
+              Full open-source AI development environment with file explorer, line diff editor, multi-provider AI router, and built-in terminal.
+            </p>
+            <pre class="cmd-box">git clone https://github.com/&lt;your-org&gt;/kingcode.git &amp;&amp; cd kingcode &amp;&amp; npm install &amp;&amp; npm run dev</pre>
+            <div class="install-actions">
+              <a href="/api/downloads/install-script/kingcode" class="btn-primary">Download Setup Script (.sh)</a>
+              <button type="button" class="btn-secondary copy-btn" data-copy="git clone https://github.com/<your-org>/kingcode.git && cd kingcode && npm install && npm run dev">
+                Copy Command
+              </button>
+            </div>
+          </article>
+
+          <article class="install-card" data-category="desktop">
+            <div class="install-meta">AuraOS Live &middot; Verified 8 MB ext4 .image</div>
+            <h3>AuraOS Linux Live (.image)</h3>
+            <p>
+              Real ext4 Linux filesystem image bundling the Electron Wayland compositor and Python 3.11 init supervisor. Built directly in this workspace.
+            </p>
+            <pre class="cmd-box">python3 projects/kingcode-os-studio/desktop-linux-image/scripts/build_image.py</pre>
+            <div class="install-actions">
+              <a href="/api/downloads/auraos-image" class="btn-primary">Download AuraOS .image</a>
+              <a href="/api/downloads/install-script/auraos" class="btn-secondary">Installer Script (.sh)</a>
+              <button type="button" class="btn-secondary copy-btn" data-copy="python3 projects/kingcode-os-studio/desktop-linux-image/scripts/build_image.py">
+                Copy Command
+              </button>
+            </div>
+          </article>
+
+          <article class="install-card" data-category="desktop">
+            <div class="install-meta">NovaOS Desktop &middot; Windows .exe Pipeline</div>
+            <h3>NovaOS Windows (.exe)</h3>
+            <p>
+              Electron 35 desktop environment backed by Python 3.11 JSON-RPC kernel. Packages into NovaOS-Desktop-Setup.exe via PyInstaller and NSIS.
+            </p>
+            <pre class="cmd-box">cd projects/kingcode-os-studio/desktop-windows-exe &amp;&amp; npm install &amp;&amp; pip install pyinstaller &amp;&amp; python scripts/build_exe.py</pre>
+            <div class="install-actions">
+              <a href="/api/downloads/install-script/novaos" class="btn-primary">Download Windows Installer (.ps1)</a>
+              <button type="button" class="btn-secondary copy-btn" data-copy="cd projects/kingcode-os-studio/desktop-windows-exe && npm install && pip install pyinstaller && python scripts/build_exe.py">
+                Copy Command
+              </button>
+            </div>
+          </article>
+
+          <article class="install-card" data-category="mobile">
+            <div class="install-meta">PulseOS Mobile &middot; Android .apk Pipeline</div>
+            <h3>PulseOS Mobile (.apk)</h3>
+            <p>
+              Touch-optimized Mobile OS shell with Python service daemon, Electron phone simulator, and Capacitor Android Gradle APK packager.
+            </p>
+            <pre class="cmd-box">cd projects/kingcode-os-studio/mobile-android-apk &amp;&amp; npm install &amp;&amp; npx cap sync android &amp;&amp; python3 scripts/build_apk.py</pre>
+            <div class="install-actions">
+              <a href="/api/downloads/install-script/pulseos" class="btn-primary">Download Android Installer (.sh)</a>
+              <button type="button" class="btn-secondary copy-btn" data-copy="cd projects/kingcode-os-studio/mobile-android-apk && npm install && npx cap sync android && python3 scripts/build_apk.py">
+                Copy Command
+              </button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section id="providers" class="section">
+        <div class="section-head">
+          <div>
+            <h2>Bring Your Own AI Company API</h2>
+            <p class="section-sub">
+              Connect OpenAI, Anthropic, OpenRouter, Groq, DeepSeek, Mistral, xAI, or private HTTPS endpoints in one modal, with zero browser credential storage.
+            </p>
+          </div>
+          <a href="/" class="btn-secondary">Configure in KingCode</a>
+        </div>
+      </section>
+
+      <footer id="open-source" class="footer">
+        <div>
+          <strong>KingCode</strong> &middot; Released under the MIT Open-Source License
+        </div>
+        <div class="footer-links">
+          <a href="/">Web Workbench</a>
+          <a href="/api/downloads/auraos-rootfs">Download Rootfs (.tar.gz)</a>
+          <a href="/api/downloads/auraos-image">Download AuraOS (.image)</a>
+        </div>
+      </footer>
+    </main>
+
+    <script>
+      const filterButtons = document.querySelectorAll(".filter-btn");
+      const cards = document.querySelectorAll(".install-card");
+
+      filterButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const selected = btn.getAttribute("data-filter");
+          filterButtons.forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+
+          cards.forEach((card) => {
+            const cat = card.getAttribute("data-category");
+            card.hidden = selected !== "all" && cat !== selected;
+          });
+        });
+      });
+
+      document.querySelectorAll(".copy-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const text = btn.getAttribute("data-copy") || "";
+          const original = btn.textContent;
+          try {
+            await navigator.clipboard.writeText(text);
+            btn.textContent = "Copied";
+          } catch {
+            btn.textContent = "Copy manually";
+          }
+          setTimeout(() => {
+            btn.textContent = original;
+          }, 1600);
+        });
+      });
+    </script>
+  </body>
+</html>

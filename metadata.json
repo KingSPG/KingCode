@@ -1,0 +1,6 @@
+{
+  "name": "opencode",
+  "description": "The open source coding agent workspace — inspect repositories, plan architecture, edit files, and run workspace commands.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

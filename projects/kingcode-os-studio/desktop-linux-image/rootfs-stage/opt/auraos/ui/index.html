@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AuraOS Live (.image Target)</title>
+    <style>
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        height: 100vh;
+        overflow: hidden;
+        font-family: Inter, system-ui, sans-serif;
+        color: #ecfeff;
+        background:
+          radial-gradient(circle at 18% 15%, rgba(16, 185, 129, 0.22), transparent 44%),
+          radial-gradient(circle at 82% 80%, rgba(14, 165, 233, 0.22), transparent 48%),
+          #070c11;
+        display: flex;
+        flex-direction: column;
+      }
+      .top-panel {
+        height: 36px;
+        padding: 0 16px;
+        background: rgba(6, 10, 15, 0.88);
+        border-bottom: 1px solid rgba(52, 211, 153, 0.2);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 12px;
+      }
+      .workspace {
+        flex: 1;
+        padding: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .panel-card {
+        width: min(760px, 100%);
+        background: rgba(11, 18, 25, 0.9);
+        border: 1px solid rgba(45, 212, 191, 0.24);
+        border-radius: 16px;
+        padding: 20px;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      }
+      .svc-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 12px;
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(148, 163, 184, 0.12);
+        margin-bottom: 8px;
+        font-size: 13px;
+      }
+      .btn {
+        padding: 5px 10px;
+        border-radius: 8px;
+        border: 1px solid rgba(52, 211, 153, 0.35);
+        background: rgba(16, 185, 129, 0.15);
+        color: #6ee7b7;
+        font-size: 11.5px;
+        cursor: pointer;
+      }
+      .dock {
+        margin: 0 auto 14px;
+        padding: 8px 16px;
+        border-radius: 16px;
+        background: rgba(10, 16, 24, 0.92);
+        border: 1px solid rgba(148, 163, 184, 0.18);
+        display: flex;
+        gap: 10px;
+        font-size: 12px;
+      }
+      .dock span {
+        padding: 6px 12px;
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.05);
+      }
+    </style>
+  </head>
+  <body>
+    <header class="top-panel">
+      <strong>AuraOS Live · x86_64</strong>
+      <span style="color:#6ee7b7;font-family:monospace;">AuraOS-Live-x86_64.image</span>
+    </header>
+    <main class="workspace">
+      <section class="panel-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+          <div>
+            <h2 style="margin:0;font-size:18px;">AuraOS Python Init Supervisor</h2>
+            <p style="margin:4px 0 0;font-size:12.5px;color:#94a3b8;">Electron Wayland Compositor + Python 3.11 System Services</p>
+          </div>
+          <span style="font-family:monospace;font-size:11.5px;color:#38bdf8;">Runlevel 5</span>
+        </div>
+        <div id="services"></div>
+      </section>
+    </main>
+    <footer class="dock">
+      <span>Init Services</span>
+      <span>SquashFS Root</span>
+      <span>Electron Shell</span>
+      <span>Python Kernel</span>
+    </footer>
+    <script>
+      const fallbackServices = [
+        { unit: "aura-compositor.service", state: "active", sub: "running", desc: "Electron Wayland/X11 Shell" },
+        { unit: "aura-pyinit.service", state: "active", sub: "running", desc: "Python 3.11 Init Supervisor" },
+        { unit: "aura-networkd.service", state: "active", sub: "running", desc: "Network & DHCP Daemon" },
+        { unit: "aura-pkgd.service", state: "active", sub: "listening", desc: "Live SquashFS Package Mount" }
+      ];
+      let current = [...fallbackServices];
+
+      async function loadServices() {
+        if (window.auraInit && window.auraInit.invoke) {
+          const res = await window.auraInit.invoke("init.status", {});
+          if (res && res.services) current = res.services;
+        }
+        render();
+      }
+
+      async function toggleSvc(unit) {
+        if (window.auraInit && window.auraInit.invoke) {
+          const res = await window.auraInit.invoke("init.toggle", { unit });
+          if (res && res.services) current = res.services;
+        } else {
+          current = current.map((s) =>
+            s.unit === unit ? { ...s, state: s.state === "active" ? "inactive" : "active" } : s
+          );
+        }
+        render();
+      }
+
+      function render() {
+        document.getElementById("services").innerHTML = current
+          .map(
+            (s) =>
+              `<div class="svc-row">
+                <div>
+                  <strong style="font-family:monospace;">${s.unit}</strong>
+                  <div style="font-size:11.5px;color:#94a3b8;">${s.desc}</div>
+                </div>
+                <div style="display:flex;align-items:center;gap:10px;">
+                  <span style="font-family:monospace;color:${s.state === "active" ? "#34d399" : "#f87171"}">${s.state}</span>
+                  <button class="btn" onclick="toggleSvc('${s.unit}')">Toggle</button>
+                </div>
+              </div>`
+          )
+          .join("");
+      }
+
+      window.toggleSvc = toggleSvc;
+      loadServices();
+    </script>
+  </body>
+</html>

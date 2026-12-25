@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NovaOS Desktop (.exe Target)</title>
+    <style>
+      * { box-sizing: border-box; user-select: none; }
+      body {
+        margin: 0;
+        height: 100vh;
+        overflow: hidden;
+        font-family: Inter, "Segoe UI", system-ui, sans-serif;
+        color: #f1f5f9;
+        background:
+          radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.25), transparent 45%),
+          radial-gradient(circle at 80% 75%, rgba(124, 92, 255, 0.28), transparent 50%),
+          linear-gradient(135deg, #070b18 0%, #0d1328 55%, #090d1a 100%);
+      }
+      .desktop {
+        position: relative;
+        height: calc(100vh - 50px);
+        padding: 18px;
+        display: flex;
+        gap: 20px;
+      }
+      .icons {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        width: 96px;
+      }
+      .icon-btn {
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: 12px;
+        color: #e2e8f0;
+        padding: 10px 6px;
+        cursor: pointer;
+        text-align: center;
+        font-size: 11.5px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+      }
+      .icon-btn:hover {
+        background: rgba(255, 255, 255, 0.08);
+        border-color: rgba(255, 255, 255, 0.14);
+      }
+      .glyph {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        display: grid;
+        place-items: center;
+        font-weight: 700;
+        font-size: 14px;
+        background: linear-gradient(135deg, #3b82f6, #7c5cff);
+        box-shadow: 0 8px 20px rgba(59, 130, 246, 0.28);
+      }
+      .window-area {
+        flex: 1;
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .win {
+        width: min(740px, 100%);
+        height: min(490px, 94%);
+        background: rgba(15, 21, 39, 0.88);
+        backdrop-filter: blur(18px);
+        border: 1px solid rgba(148, 163, 184, 0.22);
+        border-radius: 14px;
+        box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+      .win-bar {
+        height: 38px;
+        padding: 0 14px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: rgba(255, 255, 255, 0.04);
+        border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+        font-size: 12.5px;
+        font-weight: 600;
+      }
+      .win-body {
+        flex: 1;
+        padding: 16px;
+        overflow: auto;
+        user-select: text;
+        font-size: 13px;
+      }
+      .taskbar {
+        height: 50px;
+        padding: 0 16px;
+        background: rgba(10, 14, 27, 0.92);
+        backdrop-filter: blur(16px);
+        border-top: 1px solid rgba(148, 163, 184, 0.18);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .task-left { display: flex; align-items: center; gap: 10px; }
+      .start-btn {
+        padding: 7px 14px;
+        border-radius: 10px;
+        border: 1px solid rgba(96, 165, 250, 0.45);
+        background: linear-gradient(135deg, #2563eb, #7c5cff);
+        color: #fff;
+        font-weight: 650;
+        font-size: 12.5px;
+        cursor: pointer;
+      }
+      .pill-tab {
+        padding: 6px 12px;
+        border-radius: 8px;
+        border: 1px solid rgba(148, 163, 184, 0.2);
+        background: rgba(255, 255, 255, 0.05);
+        color: #cbd5e1;
+        font-size: 12px;
+        cursor: pointer;
+      }
+      .pill-tab.active {
+        background: rgba(96, 165, 250, 0.22);
+        border-color: rgba(96, 165, 250, 0.5);
+        color: #fff;
+      }
+      .term-out {
+        font-family: ui-monospace, SFMono-Regular, monospace;
+        background: #070a13;
+        border: 1px solid #1e293b;
+        border-radius: 10px;
+        padding: 12px;
+        min-height: 240px;
+        white-space: pre-wrap;
+        color: #a5f3fc;
+        font-size: 12px;
+      }
+      .term-form { display: flex; gap: 8px; margin-top: 10px; }
+      .term-form input {
+        flex: 1;
+        padding: 8px 10px;
+        border-radius: 8px;
+        border: 1px solid #334155;
+        background: #090e1c;
+        color: #f8fafc;
+        font-family: ui-monospace, monospace;
+      }
+      .term-form button {
+        padding: 8px 14px;
+        border-radius: 8px;
+        border: 0;
+        background: #3b82f6;
+        color: #fff;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+      th, td { text-align: left; padding: 8px; border-bottom: 1px solid rgba(148, 163, 184, 0.14); }
+      th { color: #94a3b8; font-weight: 600; }
+    </style>
+  </head>
+  <body>
+    <div class="desktop">
+      <div class="icons">
+        <button class="icon-btn" onclick="openApp('explorer')">
+          <div class="glyph">FS</div>
+          <span>Explorer</span>
+        </button>
+        <button class="icon-btn" onclick="openApp('terminal')">
+          <div class="glyph">&gt;_</div>
+          <span>Kernel Shell</span>
+        </button>
+        <button class="icon-btn" onclick="openApp('monitor')">
+          <div class="glyph">CPU</div>
+          <span>Processes</span>
+        </button>
+      </div>
+
+      <div class="window-area">
+        <section class="win">
+          <div class="win-bar">
+            <span id="win-title">NovaOS Explorer — Electron + Python (.exe target)</span>
+            <span style="color:#93c5fd;font-family:monospace;font-size:11px;">NovaOS-Desktop-Setup.exe</span>
+          </div>
+          <div class="win-body" id="win-body"></div>
+        </section>
+      </div>
+    </div>
+
+    <footer class="taskbar">
+      <div class="task-left">
+        <button class="start-btn" onclick="openApp('explorer')">NovaOS</button>
+        <button class="pill-tab active" id="tab-explorer" onclick="openApp('explorer')">Explorer</button>
+        <button class="pill-tab" id="tab-terminal" onclick="openApp('terminal')">Terminal</button>
+        <button class="pill-tab" id="tab-monitor" onclick="openApp('monitor')">Processes</button>
+      </div>
+      <div id="clock" style="font-size:12px;color:#cbd5e1;font-family:monospace;"></div>
+    </footer>
+
+    <script>
+      const files = {
+        "NovaOS_Welcome.txt": "Welcome to NovaOS Desktop (Electron + Python Kernel v1.0.0).\nTarget build: NovaOS-Desktop-Setup.exe",
+        "Build_Targets.md": "# NovaOS Windows Target\n- Electron Renderer UI\n- Python 3.11 nova_kernel.py\n- NSIS + Portable .exe",
+        "architecture.json": '{\n  "shell": "Electron 35",\n  "kernel": "Python 3.11",\n  "target": ".exe"\n}'
+      };
+      const procs = [
+        { pid: 100, name: "nova_kernel.py", type: "Python Subsystem", cpu: "1.4%", mem: "28 MB" },
+        { pid: 204, name: "electron.exe", type: "Window Compositor", cpu: "3.8%", mem: "118 MB" },
+        { pid: 312, name: "vfs_daemon", type: "Filesystem Service", cpu: "0.3%", mem: "14 MB" },
+        { pid: 408, name: "taskbar_shell", type: "Desktop UI", cpu: "0.9%", mem: "42 MB" }
+      ];
+      let termLog = "NovaOS Python Kernel Shell [v1.0.0]\nType 'help', 'uname', 'ls', or 'ps'.\n";
+
+      async function callKernel(method, params) {
+        if (window.novaKernel && window.novaKernel.invoke) {
+          return window.novaKernel.invoke(method, params);
+        }
+        if (method === "proc.list") return { processes: procs };
+        if (method === "shell.exec") {
+          const cmd = (params.command || "").trim();
+          if (cmd === "help") return { output: "Commands: help, uname, ls, ps, ver" };
+          if (cmd === "uname") return { output: "NovaOS Desktop 1.0.0 x86_64 (Electron + Python Preview)" };
+          if (cmd === "ls") return { output: Object.keys(files).join("  ") };
+          if (cmd === "ps") return { output: procs.map((p) => p.pid + " " + p.name).join("\n") };
+          if (cmd === "ver") return { output: "NovaOS Desktop [Version 1.0.0.2026]" };
+          return { output: "nova-sh: " + cmd + " -> OK" };
+        }
+        return {};
+      }
+
+      async function openApp(name) {
+        ["explorer", "terminal", "monitor"].forEach((t) => {
+          document.getElementById("tab-" + t).classList.toggle("active", t === name);
+        });
+        const body = document.getElementById("win-body");
+        const title = document.getElementById("win-title");
+
+        if (name === "explorer") {
+          title.textContent = "NovaOS File Explorer — C:\\Users\\King\\Desktop";
+          body.innerHTML =
+            '<div style="display:grid;grid-template-columns:220px 1fr;gap:14px;height:100%;">' +
+            '<div style="border-right:1px solid rgba(148,163,184,0.16);padding-right:10px;">' +
+            Object.keys(files)
+              .map(
+                (f) =>
+                  `<button onclick="showFile('${f}')" style="display:block;width:100%;text-align:left;padding:8px 10px;margin-bottom:6px;border-radius:8px;border:1px solid rgba(148,163,184,0.16);background:rgba(255,255,255,0.04);color:#e2e8f0;cursor:pointer;">${f}</button>`
+              )
+              .join("") +
+            '</div><pre id="file-view" style="margin:0;white-space:pre-wrap;font-family:monospace;color:#cbd5e1;background:#070a13;padding:12px;border-radius:10px;border:1px solid #1e293b;">' +
+            files["NovaOS_Welcome.txt"] +
+            "</pre></div>";
+        } else if (name === "terminal") {
+          title.textContent = "NovaOS Kernel Terminal — Python IPC";
+          body.innerHTML =
+            `<div class="term-out" id="term-out">${termLog}</div>` +
+            `<form class="term-form" onsubmit="runShell(event)"><input id="term-in" placeholder="Type command (help, uname, ls, ps)..." /><button type="submit">Run</button></form>`;
+        } else if (name === "monitor") {
+          title.textContent = "NovaOS Process & Subsystem Monitor";
+          const res = await callKernel("proc.list", {});
+          const rows = (res.processes || procs)
+            .map((p) => `<tr><td>${p.pid}</td><td>${p.name}</td><td>${p.type}</td><td>${p.cpu}</td><td>${p.mem}</td></tr>`)
+            .join("");
+          body.innerHTML = `<table><thead><tr><th>PID</th><th>Process</th><th>Subsystem</th><th>CPU</th><th>Memory</th></tr></thead><tbody>${rows}</tbody></table>`;
+        }
+      }
+
+      window.showFile = (name) => {
+        const el = document.getElementById("file-view");
+        if (el) el.textContent = files[name] || "";
+      };
+
+      window.runShell = async (e) => {
+        e.preventDefault();
+        const inp = document.getElementById("term-in");
+        const cmd = inp.value.trim();
+        if (!cmd) return;
+        inp.value = "";
+        const res = await callKernel("shell.exec", { command: cmd });
+        termLog += `\nC:\\Users\\King> ${cmd}\n${res.output || ""}`;
+        const out = document.getElementById("term-out");
+        if (out) {
+          out.textContent = termLog;
+          out.scrollTop = out.scrollHeight;
+        }
+      };
+
+      setInterval(() => {
+        document.getElementById("clock").textContent = new Date().toLocaleTimeString();
+      }, 1000);
+      openApp("explorer");
+    </script>
+  </body>
+</html>

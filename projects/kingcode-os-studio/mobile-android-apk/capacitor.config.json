@@ -1,0 +1,10 @@
+{
+  "appId": "com.kingcode.pulseos.mobile",
+  "appName": "PulseOS Mobile",
+  "webDir": "ui",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#060811"
+  }
+}
